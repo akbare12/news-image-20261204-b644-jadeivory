@@ -2,7 +2,7 @@
 from PIL import Image, ImageDraw, ImageFont
 import textwrap, os
 W=H=1024
-JADE=(7,64,54); JADE2=(12,96,78); IVORY=(250,246,232); CREAM=(255,252,240); INK=(18,28,26); GOLD=(198,150,44); RED=(176,42,36); PALE=(222,238,228); SAND=(244,230,196)
+JADE=(7,64,54); JADE2=(12,96,78); IVORY=(250,246,232); CREAM=(255,252,240); INK=(18,28,26); GOLD=(198,150,44); RED=(176,42,36); PALE=(222,238,228); SAND=(244,230,196); DEEP=(5,34,30); TEAL=(14,78,66); TEAL2=(9,54,48); ROWALT=(8,44,40); MINT=(190,225,205)
 def F(sz,bold=False):
     names=["DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf","LiberationSans-Bold.ttf" if bold else "LiberationSans-Regular.ttf"]
     for n in names:
@@ -10,7 +10,7 @@ def F(sz,bold=False):
             p=d+n
             if os.path.exists(p): return ImageFont.truetype(p,sz)
     return ImageFont.load_default()
-img=Image.new("RGB",(W,H),IVORY); d=ImageDraw.Draw(img)
+img=Image.new("RGB",(W,H),DEEP); d=ImageDraw.Draw(img)
 def wrap(t,font,width):
     words=t.split(); lines=[]; cur=""
     for w in words:
@@ -25,20 +25,16 @@ def text(x,y,t,font,fill=INK,width=9999,lh=None,maxlines=99):
     lh=lh or int(font.size*1.18)
     for i,ln in enumerate(wrap(t,font,width)[:maxlines]): d.text((x,y+i*lh),ln,font=font,fill=fill)
     return y+min(len(wrap(t,font,width)),maxlines)*lh
-# ticker atas
-d.rectangle([0,0,1024,32],fill=RED)
-text(10,8,"TICKER  HORMUZ CLAIM UNVERIFIED  •  US PAYROLLS -6,000  •  RBI 6.00%  •  BTC ~$51,100 SNAPSHOT  •  PAPUA TOLL 64",F(14,True),CREAM,1010,17,1)
-# masthead jade gelap kanan vertikal
-d.rectangle([928,32,1024,1024],fill=JADE)
-d.rectangle([920,32,928,1024],fill=GOLD)
-strip=Image.new("RGB",(992,96),JADE); sd=ImageDraw.Draw(strip)
-sd.text((16,8),"FRIDAY 4 DECEMBER 2026",font=F(38,True),fill=IVORY)
-sd.text((18,54),"41 STORIES  •  13 LEADS + ALSO 14-41  •  CLAIMS LABELLED",font=F(17,True),fill=(190,225,205))
-img.paste(strip.rotate(90,expand=True),(928,32)); d=ImageDraw.Draw(img)
-# ALSO kolom kanan terang
-d.rectangle([604,32,920,1024],fill=CREAM)
-d.rectangle([604,32,920,66],fill=SAND)
-text(614,40,"ALSO TODAY  14-41",F(19,True),JADE,290,22,1)
+# masthead ivory terang vertikal KIRI (balik makro: ground gelap, masthead terang)
+d.rectangle([0,0,88,990],fill=IVORY)
+d.rectangle([88,0,96,990],fill=GOLD)
+strip=Image.new("RGB",(982,88),IVORY); sd=ImageDraw.Draw(strip)
+sd.text((16,6),"FRIDAY 4 DECEMBER 2026",font=F(36,True),fill=JADE)
+sd.text((18,50),"41 STORIES  •  13 LEADS + ALSO 14-41  •  CLAIMS LABELLED",font=F(16,True),fill=RED)
+img.paste(strip.rotate(270,expand=True),(0,4)); d=ImageDraw.Draw(img)
+# ALSO kolom kiri-tengah TERANG (kiri terang vs leads kanan gelap)
+d.rectangle([104,8,420,42],fill=JADE)
+text(114,15,"ALSO TODAY  14-41",F(19,True),SAND,290,22,1)
 also=[
 "OECD lifts world growth to 3.2% in 2026, 3.3% in 2027-28, published Fri — OECD · Reuters",
 "EU duties Fri: China tyres 23.89-24.01%, light thermal paper 28.8-70.5%, 5 years — Reuters · MLex",
@@ -68,11 +64,11 @@ also=[
 "Esther Muthoni back in Kenya Fri with baby; lashes sentence overturned — People Daily",
 "M5.3 quake 12:47 UTC Fri, 113 km NW Lata, Solomons, 10 km deep — USGS · Earth Alerts",
 "Baroda beat Vidarbha by 7 wkts, 167/3 chasing 162 Fri; final Sun — Hollywoodbets"]
-y=70
+y=46
 for i,t in enumerate(also,14):
-    if i%2==0: d.rectangle([608,y-1,916,y+32],fill=(243,238,220))
-    d.ellipse([612,y+2,634,y+24],fill=JADE2); d.text((623,y+13),str(i),font=F(11,True),fill=CREAM,anchor="mm")
-    text(640,y,t,F(10.2),INK,274,12.5,2); y+=34
+    d.rectangle([104,y-1,420,y+31],fill=IVORY if i%2==0 else SAND)
+    d.ellipse([108,y+2,130,y+24],fill=JADE); d.text((119,y+13),str(i),font=F(11,True),fill=CREAM,anchor="mm")
+    text(136,y,t,F(10.2),INK,278,12.5,2); y+=33
 # 13 utama kiri-atas
 main=[
 ("PAPUA TOLL: 64 IN SERIES","Police Fri: 62 dead in Papua + 2 in Kendari; 69 hurt, 11,111 displaced; Wamena 39 dead. Riots mainly Dec 1-2, not all Fri. Reuters · AP — OFFICIAL"),
@@ -89,33 +85,40 @@ main=[
 ("N KOREA NUCLEAR SUB","Intel Fri: 8,700t nuclear sub exterior in final build; reactor/launch unclear. Reuters · Yonhap — REPORTED"),
 ("SAUDI DOWNS HOUTHI MISSILE","Cruise missile to Riyadh region intercepted Fri, 2nd night. Debris injuring 4 was Thu. Al Jazeera · SPA")]
 def card(x,y,w,h,n,head,deck,fill,hs=16,ds=11.5):
-    d.rounded_rectangle([x,y,x+w,y+h],8,fill=fill,outline=JADE2,width=2)
-    d.ellipse([x+7,y+7,x+35,y+35],fill=RED if n==5 else JADE); d.text((x+21,y+21),str(n),font=F(15,True),fill=CREAM,anchor="mm")
-    text(x+42,y+5,head,F(hs,True),JADE,w-50,hs+1.5,2)
-    text(x+10,y+40,deck,F(ds),INK,w-20,ds+2,4)
-card(8,40,588,104,1,*main[0],SAND,21,13)
-card(8,150,290,104,2,*main[1],PALE,16,11.5); card(306,150,290,104,3,*main[2],CREAM,16,11.5)
-pos=[(8,260),(306,260),(8,342),(306,342),(8,424),(306,424),(8,506),(306,506),(8,588),(306,588)]
-for k,(x,y) in enumerate(pos,4): card(x,y,290,78,k,*main[k-1],PALE if k%2 else CREAM,14,10.5)
-# strip angka ivory tengah
-d.rectangle([0,670,604,706],fill=IVORY); d.line([0,670,604,670],fill=GOLD,width=3); d.line([0,706,604,706],fill=GOLD,width=3)
-text(10,680,"64 Papua • -6,000 jobs • 6.00% RBI • ~$51,100 BTC • 23y Yoon • 8,700t sub",F(13,True),JADE,590,16,1)
-# peta ivory terang tengah-bawah
-d.rectangle([8,714,596,892],fill=(255,254,246),outline=JADE2,width=2)
-text(16,718,"WORLD MAP — PINS = LEADS 1-13",F(14,True),JADE,400,16,1)
+    d.rounded_rectangle([x,y,x+w,y+h],8,fill=fill,outline=GOLD,width=2)
+    d.ellipse([x+7,y+7,x+35,y+35],fill=IVORY if n==5 else GOLD); d.text((x+21,y+21),str(n),font=F(15,True),fill=INK,anchor="mm")
+    text(x+42,y+5,head,F(hs,True),SAND,w-50,hs+1.5,2)
+    text(x+10,y+40,deck,F(ds),CREAM,w-20,ds+2,4)
+# hero merah kanan-atas (was kiri-atas pasir terang)
+card(428,8,588,100,1,*main[0],RED,21,13)
+card(428,114,290,100,2,*main[1],TEAL,16,11.5); card(726,114,290,100,3,*main[2],TEAL2,16,11.5)
+pos=[(428,220),(726,220),(428,300),(726,300),(428,380),(726,380),(428,460),(726,460),(428,540),(726,540)]
+for k,(x,y) in enumerate(pos,4): card(x,y,290,76,k,*main[k-1],TEAL if k%2 else TEAL2,14,10.5)
+# strip angka ivory di bawah leads kanan
+d.rectangle([428,624,1016,658],fill=IVORY); d.line([428,624,1016,624],fill=GOLD,width=3); d.line([428,658,1016,658],fill=GOLD,width=3)
+text(438,633,"64 Papua • -6,000 jobs • 6.00% RBI • ~$51,100 BTC • 23y Yoon • 8,700t sub",F(13,True),JADE,570,16,1)
+# peta kuadran kanan-bawah: kotak ivory, daratan jade gelap (balik luminansi peta)
+d.rectangle([428,666,1016,838],fill=IVORY,outline=GOLD,width=2)
+text(438,670,"WORLD MAP — PINS = LEADS 1-13",F(14,True),JADE,400,16,1)
 # simplified continents, hand-placed in map box
 lands=[[(30,748),(70,740),(120,744),(150,758),(138,776),(118,784),(104,800),(88,792),(70,778),(48,772),(34,762)],
 [(100,802),(140,800),(154,816),(138,844),(122,878),(112,886),(106,850),(96,822)],
 [(240,786),(274,776),(308,780),(322,796),(306,812),(298,840),(282,866),(264,842),(250,814),(238,798)],
 [(248,752),(286,740),(360,736),(452,738),(530,748),(552,764),(520,778),(486,776),(468,790),(444,802),(422,788),(396,796),(370,784),(340,788),(316,778),(290,780),(266,766)],
 [(470,832),(520,826),(552,842),(542,866),(500,868),(472,854)]]
-for poly in lands: d.polygon(poly,fill=(165,205,180),outline=JADE2)
+def mx(x): return x+420
+def my(y): return 690+(y-736)*0.92
+for poly in lands: d.polygon([(mx(x),my(y)) for x,y in poly],fill=JADE,outline=GOLD)
 pins=[(562,818),(372,752),(352,758),(322,780),(356,790),(282,754),(96,772),(404,800),(128,770),(58,770),(492,778),(506,770),(336,796)]
 for i,(x,y) in enumerate(pins,1):
-    d.ellipse([x-10,y-10,x+10,y+10],fill=RED if i==5 else JADE,outline=CREAM,width=2); d.text((x,y),str(i),font=F(11,True),fill=CREAM,anchor="mm")
-# DATE CHECK jade kiri-bawah
-d.rectangle([0,898,604,1024],fill=JADE)
-text(12,904,"DATE CHECK — QUARANTINED, NOT FRIDAY NEWS",F(16,True),SAND,580,19,1)
-text(12,928,"Dec 3 only: Gonzalez return to Venezuela; Carney Canada 2030 emissions; Kyiv mall attack (4 dead); Nepal 3,915 missing declared dead; WMO El Nino; Kim Jong Un home from China; Jensen Huang Senate; ONE-tanker Hormuz claim; Houthi debris injures 4; Gaza 22,500 tents announced; UBS billionaires; Europa Clipper flyby. Dec 2: Thaksin release; S Korea budget. Do not redate.",F(12),CREAM,580,15,6)
+    px,py=mx(x),my(y)
+    d.ellipse([px-10,py-10,px+10,py+10],fill=GOLD if i==5 else RED,outline=IVORY,width=2); d.text((px,py),str(i),font=F(11,True),fill=INK if i==5 else CREAM,anchor="mm")
+# DATE CHECK pasir terang kanan-bawah (was jade gelap kiri-bawah)
+d.rectangle([428,846,1016,984],fill=SAND)
+text(438,852,"DATE CHECK — QUARANTINED, NOT FRIDAY NEWS",F(16,True),RED,572,19,1)
+text(438,878,"Dec 3 only: Gonzalez return to Venezuela; Carney Canada 2030 emissions; Kyiv mall attack (4 dead); Nepal 3,915 missing declared dead; WMO El Nino; Kim Jong Un home from China; Jensen Huang Senate; ONE-tanker Hormuz claim; Houthi debris injures 4; Gaza 22,500 tents announced; UBS billionaires; Europa Clipper flyby. Dec 2: Thaksin release; S Korea budget. Do not redate.",F(12),INK,572,15,6)
+# ticker emas terang BAWAH (was merah atas)
+d.rectangle([0,990,1024,1024],fill=GOLD)
+text(10,998,"TICKER  HORMUZ CLAIM UNVERIFIED  •  US PAYROLLS -6,000  •  RBI 6.00%  •  BTC ~$51,100 SNAPSHOT  •  PAPUA TOLL 64",F(14,True),INK,1010,17,1)
 img.save(os.path.join(os.path.dirname(os.path.abspath(__file__)),"entry.png"))
 print("saved entry.png",img.size)

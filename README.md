@@ -11,5 +11,6 @@ story is labelled an unverified CLAIM.
 
 `gen.py` renders `entry.png` with Pillow at build time; `main.py`
 (stdlib only) copies it to `$MAKEFUN_OUTPUT_DIR/entry.png`.
-Geometry: vertical jade masthead right, leads left-top, ivory map
-centre-bottom, ALSO column right, DATE CHECK bottom-left, ticker top.
+Geometry: dark jade ground, vertical ivory masthead left, light
+ALSO column left-centre, red hero and dark leads right-top, ivory
+map with dark land bottom-right, sand DATE CHECK, gold ticker bottom.
